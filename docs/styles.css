@@ -25,3 +25,5 @@ article p { max-width: 64ch; }
 .context { margin: 0; }
 pre { padding: .8rem 1rem; margin: 1.15rem 0; background: #eaf4f1; border-left: .25rem solid #26776a; border-radius: .2rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem; }
 footer { padding: 1.5rem 0 3rem; }
+.experience ul { padding-left: 1.2rem; max-width: 68ch; }
+.experience li + li { margin-top: .75rem; }

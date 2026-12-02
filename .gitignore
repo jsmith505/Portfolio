@@ -9,3 +9,5 @@ __pycache__/
 crash.log
 *.tfvars
 *.tfvars.json
+projects/identity-access-review/report.json
+projects/identity-access-review/proposal.json

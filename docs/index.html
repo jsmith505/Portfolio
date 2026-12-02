@@ -4,18 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Justin Smith's engineering portfolio. Identity security, infrastructure controls, and automation.">
-  <title>Justin Smith | Infrastructure &amp; Security Engineering</title>
+  <title>Justin Smith | Cloud &amp; Infrastructure Engineering</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <main class="layout">
     <header class="intro">
       <p class="name">Justin Smith</p>
-      <h1>Infrastructure, security &amp; automation</h1>
-      <p class="summary">I build and operate infrastructure. My work spans Windows and Active Directory, Linux, networking, cloud infrastructure, and identity. I use automation to make operational changes repeatable and easier to review.</p>
+      <h1>Cloud &amp; infrastructure engineering</h1>
+      <p class="summary">I build and operate infrastructure with a focus on security and automation. My work spans AWS, Azure, identity, networking, and production operations.</p>
       <p class="location">New Mexico · Open to remote engineering roles</p>
       <a class="primary" href="https://github.com/jsmith505">GitHub profile</a>
     </header>
+
+    <section class="experience" aria-labelledby="experience">
+      <h2 id="experience">Production engineering</h2>
+      <ul>
+        <li>Moved infrastructure into version-controlled Terraform during an Azure-to-AWS migration and supported blue/green deployment workflows.</li>
+        <li>Modernized multi-site Active Directory and DNS, completing a SYSVOL replication migration without downtime.</li>
+        <li>Improved identity, endpoint and network security through MFA, privileged access changes and network segmentation.</li>
+      </ul>
+    </section>
 
     <section aria-labelledby="work">
       <h2 id="work">Selected engineering work</h2>
@@ -34,6 +43,12 @@ Review        Privileged membership added</code></pre>
         <h3>Secure artifact storage</h3>
         <p>Defines a private, versioned bucket for build artifacts. The module denies insecure transport and produces a policy scoped to reading objects under one release prefix.</p>
         <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/secure-artifact-storage">Infrastructure module and control tests</a>
+      </article>
+      <article>
+        <p class="context">PowerShell · AI-assisted review · Local prototype</p>
+        <h3>Human-reviewed identity triage</h3>
+        <p>Uses the identity report to propose a review step. The prototype validates model output and records an explicit reviewer decision. The reproducible demo uses a simulated model response.</p>
+        <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/identity-access-review/ai-triage">Workflow, approval checks and tests</a>
       </article>
     </section>
 

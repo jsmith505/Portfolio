@@ -32,3 +32,5 @@ Two versioned JSON snapshots enter a read-only comparison. Use stable account an
 ## Scope
 
 This lab compares supplied membership data. A live collector needs read-only directory permissions, pagination, stable IDs, proof that both collections completed, and secure storage for the snapshots. Nested groups, privileged role activation and time-based access need separate resolution. Review flags apply to changed records. A full audit would also inventory existing privileges on unchanged accounts. Confirm apparent removals against the source before taking action.
+
+The [human-reviewed triage prototype](ai-triage/) adds a constrained model recommendation and a separate human decision using the same report.

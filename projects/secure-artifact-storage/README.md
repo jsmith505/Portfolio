@@ -26,3 +26,5 @@ SSE-S3 keeps the module small and avoids management of a separate key policy. A 
 The tests evaluate intended configuration. AWS integration, actual IAM enforcement, uploads, event logging and restoration are outside the test coverage. A deployment should decide on CloudTrail S3 data events, endpoint policies, account-level guardrails, retention and durable Terraform state. The module does not include a deployment workflow.
 
 [Provider mocking](https://developer.hashicorp.com/terraform/language/tests/mocking) · [AWS Security Reference Architecture](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/)
+
+The bucket policy assumes direct workload access. If AWS services must deliver data into the bucket, review the service-specific policy and network condition context before enabling those integrations.

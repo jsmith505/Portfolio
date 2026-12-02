@@ -19,7 +19,9 @@ jobs:
           persist-credentials: false
       - name: Test identity access review
         shell: pwsh
-        run: ./projects/identity-access-review/tests/Test-IdentityAccess.ps1
+        run: |
+          ./projects/identity-access-review/tests/Test-IdentityAccess.ps1
+          ./projects/identity-access-review/tests/Test-IdentityTriage.ps1
 
   infrastructure:
     runs-on: ubuntu-latest
