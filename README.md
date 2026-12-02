@@ -1,21 +1,10 @@
-# Portfolio
+# Justin Smith's engineering portfolio
 
-A collection of infrastructure, cloud, automation, and systems work from earlier projects and experimentation.
+Examples of infrastructure, identity security and automation work. Each project describes its operating assumptions, verification steps and limitations.
 
-This repository predates my current GitHub structure and is being reorganized as I review older work, preserve what is still useful, and retire material that no longer represents how I work today.
+| Project | What to review |
+| --- | --- |
+| [Identity access review](projects/identity-access-review/) | PowerShell comparison of directory snapshots, with synthetic fixtures and tests for privileged access changes and invalid input. |
+| [Secure artifact storage](projects/secure-artifact-storage/) | AWS S3 controls managed with Terraform, with mocked tests for bucket hardening and IAM policy scope. |
 
-## Contents
-
-### Scripts
-
-PowerShell, Bash, and Python utilities created around infrastructure administration, automation, monitoring, and cloud operations.
-
-### Projects
-
-Older engineering projects and experiments that are being reviewed individually.
-
-## Current Work
-
-My current work and ongoing security research are organized through my main GitHub profile:
-
-[github.com/jsmith505](https://github.com/jsmith505)
+[Portfolio website](https://jsmith505.github.io/Portfolio/) · [GitHub profile](https://github.com/jsmith505)

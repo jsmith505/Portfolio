@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Justin Smith's engineering portfolio. Identity security, infrastructure controls, and automation.">
+  <title>Justin Smith | Infrastructure &amp; Security Engineering</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="layout">
+    <header class="intro">
+      <p class="name">Justin Smith</p>
+      <h1>Infrastructure, security &amp; automation</h1>
+      <p class="summary">I build and operate infrastructure. My work spans Windows and Active Directory, Linux, networking, cloud infrastructure, and identity. I use automation to make operational changes repeatable and easier to review.</p>
+      <p class="location">New Mexico · Open to remote engineering roles</p>
+      <a class="primary" href="https://github.com/jsmith505">GitHub profile</a>
+    </header>
+
+    <section aria-labelledby="work">
+      <h2 id="work">Selected engineering work</h2>
+      <article>
+        <p class="context">PowerShell · Identity security · Local lab</p>
+        <h3>Identity access review</h3>
+        <p>Compares two directory snapshots and highlights access changes that deserve a human review. Built from an earlier Active Directory reporting project.</p>
+        <pre aria-label="Synthetic example of an access review finding"><code>Account       acct-10
+Group added   backup-operators
+Review        Privileged membership added</code></pre>
+        <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/identity-access-review">Source, sample data and tests</a>
+      </article>
+
+      <article>
+        <p class="context">Terraform · AWS S3 · Mocked provider tests</p>
+        <h3>Secure artifact storage</h3>
+        <p>Defines a private, versioned bucket for build artifacts. The module denies insecure transport and produces a policy scoped to reading objects under one release prefix.</p>
+        <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/secure-artifact-storage">Infrastructure module and control tests</a>
+      </article>
+    </section>
+
+    <footer><a href="https://github.com/jsmith505/Portfolio">Portfolio repository</a></footer>
+  </main>
+</body>
+</html>

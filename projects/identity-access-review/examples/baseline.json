@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "accounts": [
+    {"id": "acct-10", "enabled": true, "groups": ["staff"]},
+    {"id": "acct-20", "enabled": true, "groups": ["backup-operators", "staff"]},
+    {"id": "acct-30", "enabled": true, "groups": ["staff"]},
+    {"id": "acct-40", "enabled": false, "groups": ["backup-operators"]}
+  ]
+}
