@@ -28,3 +28,4 @@ footer { padding: 1.5rem 0 3rem; }
 .experience ul { padding-left: 1.2rem; max-width: 68ch; }
 .experience li + li { margin-top: .75rem; }
 .contact { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.experience > p { max-width: 68ch; }

@@ -10,11 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$knownReasons = @(
-    'privileged_membership_added',
-    'disabled_account_has_privileged_membership',
-    'privileged_account_reenabled'
-)
+. "$PSScriptRoot/ReviewPolicy.ps1"
 $choices = @('verify_membership', 'verify_account_lifecycle', 'verify_both')
 $inputReport = Get-Content -LiteralPath $Report -Raw | ConvertFrom-Json -AsHashtable -NoEnumerate
 if ($inputReport -isnot [System.Collections.IDictionary] -or
@@ -26,10 +22,7 @@ $records = @($inputReport.changes | Where-Object {
 })
 if ($records.Count -ne 1) { throw 'Expected one matching change record.' }
 $reasons = $records[0]['reviewReasons']
-if ($reasons -isnot [array] -or $reasons.Count -eq 0 -or
-    @($reasons | Where-Object { $_ -isnot [string] -or $_ -cnotin $knownReasons }).Count -gt 0) {
-    throw 'The selected record has no valid review reasons.'
-}
+$requiredReview = Get-RequiredIdentityReview $reasons
 
 $watch = [Diagnostics.Stopwatch]::StartNew()
 if ($PSCmdlet.ParameterSetName -eq 'Fixture') {
@@ -38,6 +31,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Fixture') {
 }
 else {
     $mode = 'ollama'
+    if ($Model -match '(^|[-:])cloud$') { throw 'Use a local model rather than a cloud model.' }
     $request = @{
         model = $Model
         stream = $false
@@ -50,8 +44,10 @@ else {
         options = @{ temperature = 0; num_predict = 48 }
         prompt = @"
 Suggest a human review focus for these identity review flags.
-Use verify_membership for a group grant, verify_account_lifecycle for an account state change,
-or verify_both for findings that warrant both checks. Return only the requested JSON.
+A privileged_membership_added flag calls for a membership check.
+A disabled_account_has_privileged_membership or privileged_account_reenabled flag calls for a lifecycle check.
+When both checks apply, choose verify_both. When only one applies, choose verify_membership
+or verify_account_lifecycle respectively. Return only the requested JSON.
 Flags: $($reasons -join ', ')
 "@
     }
@@ -84,6 +80,8 @@ if ($result -isnot [System.Collections.IDictionary] -or $result.Count -ne 1 -or
     accountId = $records[0]['accountId']
     reviewReasons = $reasons
     suggestedReview = $result.review
+    requiredReview = $requiredReview
+    matchesRequiredReview = $result.review -ceq $requiredReview
     status = 'pending_human_review'
     source = $mode
     model = if ($mode -eq 'ollama') { $Model }

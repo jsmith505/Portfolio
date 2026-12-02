@@ -18,10 +18,17 @@ if ($document -isnot [System.Collections.IDictionary] -or $document['schemaVersi
     throw 'Expected a pending identity review proposal.'
 }
 
+. "$PSScriptRoot/ReviewPolicy.ps1"
+$requiredReview = Get-RequiredIdentityReview $document.reviewReasons
+if ($Decision -eq 'accept' -and $document.suggestedReview -cne $requiredReview) {
+    throw 'The recommendation conflicts with the required review. Record a rejection.'
+}
+
 [ordered]@{
     schemaVersion = 1
     proposalSha256 = $actual.ToLowerInvariant()
     suggestedReview = $document.suggestedReview
+    requiredReview = $requiredReview
     decision = $Decision.ToLowerInvariant()
     recordedAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
 } | ConvertTo-Json
