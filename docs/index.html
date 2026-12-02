@@ -14,15 +14,18 @@
       <h1>Cloud &amp; infrastructure engineering</h1>
       <p class="summary">I build and operate infrastructure with a focus on security and automation. My work spans AWS, Azure, identity, networking, and production operations.</p>
       <p class="location">New Mexico · Open to remote engineering roles</p>
-      <a class="primary" href="https://github.com/jsmith505">GitHub profile</a>
+      <div class="contact">
+        <a class="primary" href="https://github.com/jsmith505">GitHub</a>
+        <a href="https://www.linkedin.com/in/jsmith505/">LinkedIn</a>
+      </div>
     </header>
 
     <section class="experience" aria-labelledby="experience">
       <h2 id="experience">Production engineering</h2>
       <ul>
-        <li>Moved infrastructure into version-controlled Terraform during an Azure-to-AWS migration and supported blue/green deployment workflows.</li>
-        <li>Modernized multi-site Active Directory and DNS, completing a SYSVOL replication migration without downtime.</li>
-        <li>Improved identity, endpoint and network security through MFA, privileged access changes and network segmentation.</li>
+        <li>Supported an Azure-to-AWS migration, authoring or importing Terraform for approximately 90% of my assigned infrastructure scope. Built and supported blue/green deployment workflows and AWS Lambda automation.</li>
+        <li>Modernized multi-site Active Directory and DNS, completing an FRS-to-DFSR SYSVOL migration without downtime.</li>
+        <li>Raised Microsoft Secure Score from approximately 41% to 89% through identity, endpoint, email and privileged access improvements. Designed network segmentation for user, device and management workloads.</li>
       </ul>
     </section>
 
@@ -44,6 +47,13 @@ Review        Privileged membership added</code></pre>
         <p>Defines a private, versioned bucket for build artifacts. The module denies insecure transport and produces a policy scoped to reading objects under one release prefix.</p>
         <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/secure-artifact-storage">Infrastructure module and control tests</a>
       </article>
+      <article>
+        <p class="context">Python · Operational monitoring · Local utility</p>
+        <h3>Log pressure monitor</h3>
+        <p>Compares file growth and disk headroom to flag projected space exhaustion. It detects rotation or truncation and requests a fresh baseline when the growth estimate is unreliable.</p>
+        <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/log-pressure-monitor">Source, synthetic example and tests</a>
+      </article>
+
       <article>
         <p class="context">PowerShell · AI-assisted review · Local prototype</p>
         <h3>Human-reviewed identity triage</h3>
