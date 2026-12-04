@@ -3,73 +3,152 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Justin Smith's engineering portfolio. Identity security, infrastructure controls, and automation.">
-  <title>Justin Smith | Cloud &amp; Infrastructure Engineering</title>
+  <meta name="description" content="Justin Smith is a cloud and infrastructure engineer in Albuquerque, New Mexico, focused on security, automation, and reliable systems.">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Justin Smith | Cloud &amp; Infrastructure Engineer">
+  <meta property="og:description" content="Cloud infrastructure, security, and automation. Explore Justin Smith's approach, engineering work, and professional experience.">
+  <meta property="og:url" content="https://jsmith505.github.io/Portfolio/">
+  <title>Justin Smith | Cloud &amp; Infrastructure Engineer</title>
+  <link rel="canonical" href="https://jsmith505.github.io/Portfolio/">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-  <main class="layout">
-    <header class="intro">
-      <p class="name">Justin Smith</p>
-      <h1>Cloud &amp; infrastructure engineering</h1>
-      <p class="summary">I build and operate infrastructure with a focus on security and automation. My work spans AWS, Azure, identity, networking, and production operations.</p>
-      <p class="location">New Mexico · Open to remote engineering roles</p>
-      <div class="contact">
-        <a class="primary" href="https://github.com/jsmith505">GitHub</a>
-        <a href="https://www.linkedin.com/in/jsmith505/">LinkedIn</a>
-        <a href="./justin-smith-resume.pdf">View Résumé (PDF)</a>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top">Justin Smith</a>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="#about">About</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="hero">
+      <div class="shell hero-inner">
+        <div>
+          <h1>Justin <span>Smith</span></h1>
+          <p class="location">Albuquerque, New Mexico</p>
+        </div>
+        <div class="hero-detail">
+          <p class="headline">Cloud &amp; Infrastructure Engineer <span class="headline-divider">|</span> <span class="specialty">Security &amp; Automation</span></p>
+          <p class="hero-copy">I build and modernize the systems that applications depend on. I like solving problems that cross technology boundaries and making the next change easier to test, repeat, and recover from.</p>
+          <div class="actions">
+            <a class="button" href="./justin-smith-resume.pdf">View Résumé</a>
+            <a class="quiet-link" href="#work">Explore Selected Work</a>
+          </div>
+          <div class="intro-links">
+            <a class="quiet-link" href="https://github.com/jsmith505">GitHub</a>
+            <a class="quiet-link" href="https://www.linkedin.com/in/jsmith505/">LinkedIn</a>
+          </div>
+        </div>
       </div>
     </header>
 
-    <section class="experience" aria-labelledby="experience">
-      <h2 id="experience">Production engineering</h2>
-      <ul>
-        <li>Supported an Azure-to-AWS migration, authoring or importing Terraform for approximately 90% of my assigned infrastructure scope. Built and supported blue/green deployment workflows and AWS Lambda automation.</li>
-        <li>Modernized multi-site Active Directory and DNS, completing an FRS-to-DFSR SYSVOL migration without downtime.</li>
-        <li>Raised Microsoft Secure Score from approximately 41% to 89% through identity, endpoint, email and privileged access improvements. Designed network segmentation for user, device and management workloads.</li>
-      </ul>
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <div class="shell section-grid">
+        <h2 id="about-heading">About me</h2>
+        <div>
+          <p class="lead">I’m drawn to problems without obvious answers. I like learning an unfamiliar system well enough to explain how it works and why it behaves the way it does. My experience spans cloud infrastructure, cybersecurity, automation, and production systems. I’m increasingly interested in how to make AI-assisted workflows reliable enough to use in practice.</p>
+          <dl class="capabilities">
+            <div>
+              <dt>Cloud &amp; delivery</dt>
+              <dd>I work across AWS, Azure, and hybrid infrastructure. I use Terraform and deployment pipelines to make changes easier to review and repeat.</dd>
+            </div>
+            <div>
+              <dt>Security &amp; reliability</dt>
+              <dd>I work across identity, networks, and application dependencies to limit access, improve visibility, and keep production services recoverable.</dd>
+            </div>
+            <div>
+              <dt>Automation &amp; AI</dt>
+              <dd>I build tools that connect systems and reduce manual work. I’m interested in where AI can assist with research and decisions while keeping critical checks and approvals explicit.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
     </section>
 
-    <section aria-labelledby="work">
-      <h2 id="work">Selected engineering work</h2>
-      <article>
-        <p class="context">PowerShell · Identity security · Local lab</p>
-        <h3>Identity access review</h3>
-        <p>Compares two directory snapshots and highlights access changes that deserve a human review. Built from an earlier Active Directory reporting project.</p>
-        <pre aria-label="Synthetic example of an access review finding"><code>Account       acct-10
-Group added   backup-operators
-Review        Privileged membership added</code></pre>
-        <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/identity-access-review">Source, sample data and tests</a>
-      </article>
-
-      <article>
-        <p class="context">Terraform · AWS S3 · Mocked provider tests</p>
-        <h3>Secure artifact storage</h3>
-        <p>Defines a private, versioned bucket for build artifacts. The module denies insecure transport and produces a policy scoped to reading objects under one release prefix.</p>
-        <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/secure-artifact-storage">Infrastructure module and control tests</a>
-      </article>
-      <article>
-        <p class="context">Python · Operational monitoring · Local utility</p>
-        <h3>Log pressure monitor</h3>
-        <p>Compares file growth and disk headroom to flag projected space exhaustion. It detects rotation or truncation and requests a fresh baseline when the growth estimate is unreliable.</p>
-        <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/log-pressure-monitor">Source, synthetic example and tests</a>
-      </article>
-
-      <article>
-        <p class="context">PowerShell · AI-assisted review · Local prototype</p>
-        <h3>Human-reviewed identity triage</h3>
-        <p>Uses the identity report to propose a review step. The prototype validates model output and records an explicit reviewer decision. Real local-model tests exposed a missed check. The approval command blocks acceptance when a recommendation conflicts with the required review.</p>
-        <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/identity-access-review/ai-triage">Workflow, approval checks and tests</a>
-      </article>
+    <section class="section work" id="work" aria-labelledby="work-heading">
+      <div class="shell section-grid">
+        <h2 id="work-heading">Selected work</h2>
+        <div class="entries">
+          <article class="entry">
+            <header class="entry-heading">
+              <h3>Multi-agent research platform</h3>
+              <p class="context">Ongoing private personal project</p>
+            </header>
+            <p>I’m building a platform that coordinates specialized AI agents to gather information and support decisions. It brings together local and hosted models and external services. My work includes switching models when one fails, limiting what agents can do, and requiring human approval for sensitive actions.</p>
+          </article>
+          <article class="entry">
+            <header class="entry-heading">
+              <h3>Secure artifact storage</h3>
+              <p class="context">Terraform &amp; AWS</p>
+            </header>
+            <p>This Terraform module defines private, versioned AWS S3 storage for build artifacts. It limits readers to one release prefix. Tests with a mocked AWS provider check encryption, HTTPS enforcement, and the scope of read access.</p>
+            <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/secure-artifact-storage">View the Terraform module and tests</a>
+          </article>
+          <article class="entry">
+            <header class="entry-heading">
+              <h3>Identity access review</h3>
+              <p class="context">PowerShell &amp; local AI</p>
+            </header>
+            <p>This PowerShell tool compares snapshots of directory access and flags changes such as new privileged group memberships. An optional local Ollama prototype suggests what to review. When a model missed a required check on synthetic data, a rule in the approval step blocked acceptance.</p>
+            <div class="entry-links">
+              <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/identity-access-review">View the comparison tool</a>
+              <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/identity-access-review/ai-triage">Read the model evaluation</a>
+            </div>
+          </article>
+          <article class="entry">
+            <header class="entry-heading">
+              <h3>Log pressure monitor</h3>
+              <p class="context">Python &amp; operations</p>
+            </header>
+            <p>This local Python tool estimates when growing logs could fill a disk. It uses file sizes and free space without reading log contents. It flags when a log has rotated or been shortened and a fresh measurement is needed. The source includes tests and a synthetic example.</p>
+            <a href="https://github.com/jsmith505/Portfolio/tree/main/projects/log-pressure-monitor">View the Python utility and tests</a>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section class="experience" aria-labelledby="personal-ai">
-      <h2 id="personal-ai">Personal AI engineering</h2>
-      <p>I design and develop a private research and decision-support platform with specialized agents and human oversight. The project uses Ollama and hosted models, with model selection, fallback, and cost controls.</p>
-      <p>I use Python, PostgreSQL, REST APIs, and a Slack interface. I work on scoped agent permissions, approval workflows, independent validation, and recovery when an integration fails.</p>
+    <section class="section" id="experience" aria-labelledby="experience-heading">
+      <div class="shell section-grid">
+        <h2 id="experience-heading">Experience</h2>
+        <div class="entries">
+          <article class="entry">
+            <h3>HopeWorks</h3>
+            <p class="role">IT Manager</p>
+            <p>I took technical ownership of infrastructure architecture, security, and modernization across a multi-site nonprofit. Understanding how inherited systems fit together helped me plan changes across identity, networking, and production systems around the services people rely on.</p>
+          </article>
+          <article class="entry">
+            <h3>Faith Comes By Hearing</h3>
+            <p class="role">Cloud Administrator</p>
+            <p>I played a key engineering role in an Azure-to-AWS migration, writing reusable Terraform and bringing existing infrastructure under version control. I built AWS Lambda automation and supported deployment workflows with developers. When production problems crossed application and infrastructure boundaries, I collaborated with developers and vendors to trace the cause.</p>
+          </article>
+        </div>
+      </div>
     </section>
-
-    <footer><a href="https://github.com/jsmith505/Portfolio">Portfolio repository</a></footer>
   </main>
+
+  <footer class="section site-footer" id="contact" aria-labelledby="contact-heading">
+    <div class="shell section-grid">
+      <h2 id="contact-heading">Résumé &amp; contact</h2>
+      <div>
+        <p class="lead">I’m interested in roles where I can build secure, reliable systems and work closely with other engineers. Connect with me on LinkedIn or see more of my work on GitHub.</p>
+        <div class="actions">
+          <a class="button" href="./justin-smith-resume.pdf" download>Download résumé (PDF)</a>
+          <div class="contact-links">
+            <a class="quiet-link" href="https://www.linkedin.com/in/jsmith505/">LinkedIn</a>
+            <a class="quiet-link" href="https://github.com/jsmith505">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
