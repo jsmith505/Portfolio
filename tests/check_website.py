@@ -1,75 +1,94 @@
-"""Check the files and links that make up the static Pages site."""
+"""Verify both Pages documents, GitHub project targets, and the source download."""
 
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
+from zipfile import ZipFile
 
 
 REPO = Path(__file__).resolve().parents[1]
 PAGES = REPO / "docs"
-PUBLISHED_URL = "https://jsmith505.github.io/Portfolio/"
-PROJECT_LINK_PREFIX = "/jsmith505/Portfolio/tree/main/"
+PROJECT = REPO / "projects/change-rehearsal"
+URL = "https://jsmith505.github.io/Portfolio/"
+GITHUB_ROOT = "https://github.com/jsmith505/Portfolio/"
+PAGES_FILES = {
+    ".nojekyll", "index.html", "styles.css", "justin-smith-resume.pdf",
+    "work/change-rehearsal.html", "work/change-rehearsal-source.zip",
+}
+PROJECT_FILES = {"README.md", "rehearsal.py", "demo.py", "test_rehearsal.py", "evidence/demo-report.json"}
+GITHUB_TARGETS = {
+    "tree/main/projects/change-rehearsal": PROJECT,
+    "blob/main/projects/change-rehearsal/README.md": PROJECT / "README.md",
+    "blob/main/projects/change-rehearsal/evidence/demo-report.json": PROJECT / "evidence/demo-report.json",
+}
 
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids = set()
-        self.references = []
+        self.refs = []
 
-    def handle_starttag(self, tag, attrs):
-        attributes = dict(attrs)
-        if "id" in attributes:
-            identifier = attributes["id"]
+    def handle_starttag(self, tag, attributes):
+        values = dict(attributes)
+        identifier = values.get("id")
+        if "id" in values:
             if not identifier or identifier in self.ids:
-                raise ValueError(f"Empty or duplicate id: {identifier!r}")
+                raise ValueError(f"Empty or duplicate ID: {identifier!r}")
             self.ids.add(identifier)
-        for attribute in ("href", "src"):
-            if attribute in attributes:
-                self.references.append(attributes[attribute])
+        if tag == "meta" and values.get("name", "").lower() in ("robots", "googlebot"):
+            if "noindex" in values.get("content", "").lower():
+                raise ValueError("Page disables search indexing")
+        self.refs.extend(values[key] for key in ("href", "src") if key in values)
 
 
 def check_site():
-    page = Page()
-    page.feed((PAGES / "index.html").read_text(encoding="utf-8"))
-    page.close()
-    origin = urlsplit(PUBLISHED_URL)
-    local_files = set()
-    for reference in page.references:
-        if not reference:
-            raise ValueError("A link or asset reference is empty.")
-        target = urlsplit(urljoin(PUBLISHED_URL, reference))
-        if target.scheme != "https" or not target.hostname or target.username or target.password:
-            raise ValueError(f"Expected an HTTPS or local reference: {reference}")
-
-        if target.netloc == origin.netloc:
-            if not target.path.startswith(origin.path):
-                raise ValueError(f"Reference is outside the published Pages directory: {reference}")
-            relative = unquote(target.path.removeprefix(origin.path)) or "index.html"
-            file = (PAGES / relative).resolve()
-            if not file.is_relative_to(PAGES) or not file.is_file() or not file.stat().st_size:
-                raise ValueError(f"Missing or empty Pages file: {reference}")
-            if relative == "index.html" and target.fragment and unquote(target.fragment) not in page.ids:
-                raise ValueError(f"Missing on-page anchor: {reference}")
-            local_files.add(relative)
-
-        if target.netloc == "github.com" and target.path.startswith(PROJECT_LINK_PREFIX):
-            relative = unquote(target.path.removeprefix(PROJECT_LINK_PREFIX))
-            project = (REPO / relative).resolve()
-            if not project.is_relative_to(REPO / "projects") or not project.is_dir():
-                raise ValueError(f"GitHub link has no corresponding project directory: {reference}")
-
-    required_assets = {"styles.css", "favicon.png", "justin-smith-resume.pdf"}
-    if missing := required_assets - local_files:
-        raise ValueError(f"Unlinked Pages assets: {', '.join(sorted(missing))}")
-    for filename, signature in (
-        ("favicon.png", b"\x89PNG\r\n\x1a\n"),
-        ("justin-smith-resume.pdf", b"%PDF-"),
-    ):
-        with (PAGES / filename).open("rb") as asset:
-            if asset.read(len(signature)) != signature:
-                raise ValueError(f"Unexpected file format: {filename}")
-    print(f"Website smoke check passed ({len(page.references)} links and asset references).")
+    actual = {path.relative_to(PAGES).as_posix() for path in PAGES.rglob("*") if path.is_file()}
+    if actual != PAGES_FILES:
+        raise ValueError(f"Unexpected Pages inventory: {actual ^ PAGES_FILES}")
+    pages = {}
+    for name in sorted(actual):
+        if name.endswith(".html"):
+            page = Page()
+            page.feed((PAGES / name).read_text(encoding="utf-8"))
+            page.close()
+            pages[name] = page
+    internal, source = set(), set()
+    for filename, page in pages.items():
+        for link in page.refs:
+            if link == "data:,":
+                continue
+            if not link:
+                raise ValueError(f"Empty link in {filename}")
+            address = urljoin(URL + filename, link)
+            target = urlsplit(address)
+            if target.scheme != "https" or not target.hostname or target.username or target.password:
+                raise ValueError(f"Expected HTTPS: {link}")
+            if target.hostname == urlsplit(URL).hostname:
+                if not target.path.startswith("/Portfolio/"):
+                    raise ValueError(f"Link escapes Pages: {link}")
+                name = unquote(target.path.removeprefix("/Portfolio/")) or "index.html"
+                if name not in actual:
+                    raise ValueError(f"Missing Pages file: {link}")
+                if target.fragment and (name not in pages or unquote(target.fragment) not in pages[name].ids):
+                    raise ValueError(f"Missing anchor: {link}")
+                internal.add(name)
+            if address.startswith(GITHUB_ROOT):
+                key = address.removeprefix(GITHUB_ROOT)
+                if key not in GITHUB_TARGETS or not GITHUB_TARGETS[key].exists():
+                    raise ValueError(f"Unexpected source link: {link}")
+                source.add(key)
+    if source != set(GITHUB_TARGETS) or internal != PAGES_FILES - {".nojekyll"}:
+        raise ValueError("Expected project or Pages links are missing")
+    if not (PAGES / "justin-smith-resume.pdf").read_bytes().startswith(b"%PDF-"):
+        raise ValueError("Résumé is not a PDF")
+    with ZipFile(PAGES / "work/change-rehearsal-source.zip") as archive:
+        if sorted(archive.namelist()) != sorted(PROJECT_FILES) or archive.testzip() is not None:
+            raise ValueError("Unexpected or corrupt source archive")
+        for name in PROJECT_FILES:
+            if archive.read(name) != (PROJECT / name).read_bytes():
+                raise ValueError(f"ZIP does not match the repository source: {name}")
+    print(f"Website smoke check passed ({len(pages)} pages, {len(source)} GitHub project links, and source ZIP).")
 
 
 if __name__ == "__main__":

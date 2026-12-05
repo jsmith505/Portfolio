@@ -1,16 +1,13 @@
-# Justin Smith's engineering portfolio
+# Justin Smith | Engineering portfolio
 
-Cloud infrastructure, identity security, and automation projects. Each project includes setup instructions, reproducible tests, and the limits of what those tests verify.
+**Cloud & Infrastructure Engineer | Security & Automation**
 
-| Project | What to review |
-| --- | --- |
-| [Secure artifact storage](projects/secure-artifact-storage/) | AWS S3 controls managed with Terraform. Mocked provider tests check bucket hardening and IAM policy scope. |
-| [Identity access review](projects/identity-access-review/) | PowerShell compares directory snapshots and flags privileged access changes using synthetic fixtures. |
-| [Log pressure monitor](projects/log-pressure-monitor/) | Python CLI captures local file metadata, assesses disk pressure, and detects when rotation invalidates an estimate. |
-| [Human-reviewed identity triage](projects/identity-access-review/ai-triage/) | A local prototype validates a constrained model recommendation and records a human decision. Includes an offline demo and real local-model evaluation. |
+[Professional website](https://jsmith505.github.io/Portfolio/) · [Résumé (PDF)](https://jsmith505.github.io/Portfolio/justin-smith-resume.pdf)
 
-[Portfolio website](https://jsmith505.github.io/Portfolio/) · [GitHub profile](https://github.com/jsmith505)
+## Infrastructure change rehearsal
 
-## Verify the website
+A Python tool that assesses a Caddy proxy change, verifies how the application responds, and confirms recovery if the change fails. The demo runs an isolated Caddy instance with two fixture backends.
 
-Run `python tests/check_website.py` from the repository root with Python 3.11 or newer. It checks local assets, section links, and whether project links correspond to directories in this checkout. It runs offline. Check external destinations and PDF viewing in a browser when preparing a Pages deployment.
+- [Project source, tests, and runbook](projects/change-rehearsal/)
+- [Case study](https://jsmith505.github.io/Portfolio/work/change-rehearsal.html)
+- [Recorded demo](projects/change-rehearsal/evidence/demo-report.json)

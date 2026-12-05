@@ -1,4 +1,4 @@
-name: Verify portfolio labs
+name: Verify portfolio
 
 on:
   push:
@@ -11,58 +11,12 @@ permissions:
   contents: read
 
 jobs:
-  identity:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-        with:
-          persist-credentials: false
-      - name: Install and verify PowerShell 7.6 LTS
-        shell: bash
-        env:
-          PWSH_VERSION: 7.6.10
-          PWSH_SHA256: e261cabc91c78a9afe8d1e5f24731ab0d38204735ab2ec94b0af55102652e10d
-        run: |
-          archive="$RUNNER_TEMP/powershell-$PWSH_VERSION-linux-x64.tar.gz"
-          curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/PowerShell/PowerShell/releases/download/v$PWSH_VERSION/${archive##*/}" \
-            --output "$archive"
-          printf '%s  %s\n' "$PWSH_SHA256" "$archive" | sha256sum --check
-          mkdir "$RUNNER_TEMP/portfolio-pwsh"
-          tar -xzf "$archive" -C "$RUNNER_TEMP/portfolio-pwsh"
-          chmod +x "$RUNNER_TEMP/portfolio-pwsh/pwsh"
-          actual="$("$RUNNER_TEMP/portfolio-pwsh/pwsh" -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()')"
-          printf 'PowerShell runtime: %s\n' "$actual"
-          test "$actual" = "$PWSH_VERSION"
-      - name: Test identity access review
-        shell: bash
-        run: |
-          "$RUNNER_TEMP/portfolio-pwsh/pwsh" -NoProfile -NonInteractive -File ./projects/identity-access-review/tests/Test-IdentityAccess.ps1
-          "$RUNNER_TEMP/portfolio-pwsh/pwsh" -NoProfile -NonInteractive -File ./projects/identity-access-review/tests/Test-IdentityTriage.ps1
-
-  infrastructure:
+  rehearsal:
+    name: Change rehearsal
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: projects/secure-artifact-storage
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-        with:
-          persist-credentials: false
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
-        with:
-          terraform_version: 1.13.5
-          terraform_wrapper: false
-      - run: terraform init -backend=false -input=false -lockfile=readonly
-      - run: terraform fmt -check -recursive
-      - run: terraform validate
-      - run: terraform test
-
-  monitoring:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: projects/log-pressure-monitor
+        working-directory: projects/change-rehearsal
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -70,9 +24,23 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.13'
-      - run: python -m unittest -v
+      - name: Run unit tests
+        run: python -m unittest -v
+      - name: Verify the isolated Caddy rehearsal
+        env:
+          CADDY_VERSION: '2.11.9'
+          CADDY_SHA512: '0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75'
+        run: |
+          archive="$RUNNER_TEMP/caddy_${CADDY_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/caddyserver/caddy/releases/download/v$CADDY_VERSION/${archive##*/}" \
+            --output "$archive"
+          printf '%s  %s\n' "$CADDY_SHA512" "$archive" | sha512sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" caddy
+          python demo.py --caddy "$RUNNER_TEMP/caddy" --output "$RUNNER_TEMP/rehearsal-evidence"
 
   website:
+    name: Website links and release files
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5

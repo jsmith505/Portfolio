@@ -1,0 +1,162 @@
+{
+  "caddy": "v2.11.9",
+  "python": "3.13.9",
+  "wrong_route": {
+    "tool": "change-rehearsal",
+    "schema": 1,
+    "started_utc": "2026-12-05T09:54:33+00:00",
+    "plan_id": "6d512cc983aa59ec63e29fc510256036d1c5c00ba71dba6213d77c4d61be4a82",
+    "events": [
+      {
+        "phase": "baseline",
+        "checks": [
+          {
+            "check": "readiness",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          },
+          {
+            "check": "inventory-message",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          }
+        ]
+      },
+      {
+        "phase": "apply",
+        "status": 200
+      },
+      {
+        "phase": "candidate_behavior",
+        "checks": [
+          {
+            "check": "readiness",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          },
+          {
+            "check": "inventory-message",
+            "expected_status": 200,
+            "status": 404,
+            "result": "status_mismatch"
+          }
+        ]
+      },
+      {
+        "phase": "restore",
+        "status": 200
+      },
+      {
+        "phase": "restored_behavior",
+        "checks": [
+          {
+            "check": "readiness",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          },
+          {
+            "check": "inventory-message",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          }
+        ]
+      }
+    ],
+    "outcome": "restored",
+    "exit_code": 2
+  },
+  "upstream_revision": {
+    "tool": "change-rehearsal",
+    "schema": 1,
+    "started_utc": "2026-12-05T09:54:34+00:00",
+    "plan_id": "8af5f3c16c4d27a35b54cd4f6702e800af735e32f86bda9f64e9d2d02fc3b808",
+    "events": [
+      {
+        "phase": "baseline",
+        "checks": [
+          {
+            "check": "readiness",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          },
+          {
+            "check": "inventory-message",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          }
+        ]
+      },
+      {
+        "phase": "apply",
+        "status": 200
+      },
+      {
+        "phase": "candidate_behavior",
+        "checks": [
+          {
+            "check": "readiness",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          },
+          {
+            "check": "inventory-message",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          }
+        ]
+      }
+    ],
+    "outcome": "applied_and_verified",
+    "exit_code": 0
+  },
+  "explicit_recovery": {
+    "tool": "change-rehearsal",
+    "schema": 1,
+    "started_utc": "2026-12-05T09:54:34+00:00",
+    "plan_id": "8af5f3c16c4d27a35b54cd4f6702e800af735e32f86bda9f64e9d2d02fc3b808",
+    "events": [
+      {
+        "phase": "restore",
+        "status": 200
+      },
+      {
+        "phase": "restored_behavior",
+        "checks": [
+          {
+            "check": "readiness",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          },
+          {
+            "check": "inventory-message",
+            "expected_status": 200,
+            "status": 200,
+            "result": "pass"
+          }
+        ]
+      }
+    ],
+    "outcome": "restored",
+    "exit_code": 0
+  },
+  "stale_plan": {
+    "tool": "change-rehearsal",
+    "schema": 1,
+    "started_utc": "2026-12-05T09:54:35+00:00",
+    "plan_id": "8af5f3c16c4d27a35b54cd4f6702e800af735e32f86bda9f64e9d2d02fc3b808",
+    "events": [],
+    "outcome": "baseline_config_changed",
+    "exit_code": 1
+  },
+  "native_stale_etag_status": 412
+}

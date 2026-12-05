@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How a staging tool caught a broken application route after a successful Caddy reload and verified recovery.">
+  <meta name="theme-color" content="#fafbfd">
+  <title>Infrastructure Change Rehearsal | Justin Smith</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <header class="top">
+      <a class="wordmark" href="../">Justin Smith</a>
+      <nav aria-label="Main">
+        <a href="#architecture">Architecture</a>
+        <a href="#results">Results</a>
+        <a href="#run">Run it</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="case-hero" aria-labelledby="case-title">
+        <a class="back" href="../#work"><span aria-hidden="true">← </span>Selected work</a>
+        <p class="eyebrow">Engineering case study</p>
+        <h1 id="case-title">Infrastructure change rehearsal</h1>
+        <p class="intro">A working readiness endpoint can hide a broken application route. I built a staging tool that checks the behavior people rely on and verifies that recovery actually restores it.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/jsmith505/Portfolio/tree/main/projects/change-rehearsal">Browse source and tests</a>
+          <a href="#results">See the verified run</a>
+        </div>
+      </section>
+
+      <section class="section case-section" id="architecture" aria-labelledby="architecture-title">
+        <p class="eyebrow section-kicker">Architecture</p>
+        <div>
+          <h2 id="architecture-title">A small tool around Caddy’s control plane</h2>
+          <p>The CLI captures the running config and records the reviewed change and behavior checks under one plan ID. Caddy validates the config and handles reloads. The CLI uses Caddy’s ETag to guard writes, then probes the application through the proxy as a client would.</p>
+          <figure class="architecture">
+            <ol role="list" aria-label="How the components connect">
+              <li><strong>Python CLI</strong><span>Reads the admin config, applies the reviewed change, and sends GET probes to the proxy.</span></li>
+              <li><strong>Caddy proxy</strong><span>The loopback admin API checks the ETag. A separate listener serves and routes requests.</span></li>
+              <li><strong>Inventory backends</strong><span>Two fixture services return distinct JSON revisions to verify which backend answered.</span></li>
+            </ol>
+            <figcaption>The client checks the proxied response. The ETag guards each config write.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section case-section" id="results" aria-labelledby="result-title">
+        <p class="eyebrow section-kicker">Observed results</p>
+        <div>
+          <h2 id="result-title">The proxy was ready. The route was broken.</h2>
+          <div class="evidence">
+            <p>Caddy accepted a config with a route typo. The readiness check stayed green while the inventory route returned 404. The tool restored the prior configuration and verified the original response.</p>
+            <table>
+              <caption class="visually-hidden">Observed status codes and outcomes from the failed-change rehearsal</caption>
+              <thead><tr><th scope="col">Phase</th><th scope="col">Readiness</th><th scope="col">Inventory route</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Baseline</th><td>200</td><td>200 · expected JSON</td></tr>
+                <tr class="fault"><th scope="row">Candidate</th><td>200</td><td>404 · check failed</td></tr>
+                <tr><th scope="row">After restore</th><td>200</td><td>200 · expected JSON</td></tr>
+              </tbody>
+            </table>
+            <details>
+              <summary>Healthy change and stale-plan results</summary>
+              <p>The healthy switch returned the new backend revision. Explicit recovery verified the original revision. The CLI blocked an outdated plan, and Caddy’s native conditional API returned 412 for a stale ETag.</p>
+            </details>
+            <p class="evidence-meta">Caddy 2.11.9 · Python 3.13.9 · Windows · 21 unit tests passed</p>
+            <p><a href="https://github.com/jsmith505/Portfolio/blob/main/projects/change-rehearsal/evidence/demo-report.json">View the recorded demo (JSON)</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section case-section" id="run" aria-labelledby="run-title">
+        <p class="eyebrow section-kicker">Reproduce it</p>
+        <div>
+          <h2 id="run-title">Run the demo locally</h2>
+          <p>Use Python 3.11 or newer and Caddy 2 on PATH. In the project directory, run the demo with a fresh output path, then run the unit suite.</p>
+          <pre><code>python demo.py --output demo-run
+python -m unittest -v</code></pre>
+          <p>The demo starts and stops its own proxy and backends. For your own staging instance, use the <a href="https://github.com/jsmith505/Portfolio/blob/main/projects/change-rehearsal/README.md">runbook</a> to capture a baseline, review the plan, apply the change, and verify or recover.</p>
+          <p><a href="change-rehearsal-source.zip" download>Download the source ZIP</a></p>
+        </div>
+      </section>
+
+      <section class="section case-section" id="limits" aria-labelledby="limit-title">
+        <p class="eyebrow section-kicker">Trade-offs</p>
+        <div>
+          <h2 id="limit-title">What the checks can prove</h2>
+          <ul class="limits">
+            <li>The plan ID detects file changes. A team’s change process authorizes the operation. The CLI validates the plan’s structure and requires the same explicit loopback admin settings before applying or recovering.</li>
+            <li>A guarded config write can detect drift. An isolated change window is still needed because verification and reload span separate requests.</li>
+            <li>Recovery verifies the Caddy config and selected HTTP checks. Files, databases, and services outside the proxy need their own recovery plans.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <footer class="foot">
+      <a href="../">Justin Smith</a>
+      <a href="../#contact">Contact</a>
+    </footer>
+  </div>
+</body>
+</html>

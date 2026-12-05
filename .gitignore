@@ -1,13 +1,2 @@
-node_modules/
 __pycache__/
 *.pyc
-
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfplan
-crash.log
-*.tfvars
-*.tfvars.json
-projects/identity-access-review/report.json
-projects/identity-access-review/proposal.json
