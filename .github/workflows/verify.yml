@@ -1,0 +1,52 @@
+name: Verify portfolio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rehearsal:
+    name: Change rehearsal
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/change-rehearsal
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Run unit tests
+        run: python -m unittest -v
+      - name: Verify the isolated Caddy rehearsal
+        env:
+          CADDY_VERSION: '2.11.9'
+          CADDY_SHA512: '0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75'
+        run: |
+          archive="$RUNNER_TEMP/caddy_${CADDY_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/caddyserver/caddy/releases/download/v$CADDY_VERSION/${archive##*/}" \
+            --output "$archive"
+          printf '%s  %s\n' "$CADDY_SHA512" "$archive" | sha512sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" caddy
+          python demo.py --caddy "$RUNNER_TEMP/caddy" --output "$RUNNER_TEMP/rehearsal-evidence"
+
+  website:
+    name: Website links and release files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: python tests/check_website.py
