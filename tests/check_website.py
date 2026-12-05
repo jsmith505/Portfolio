@@ -12,7 +12,7 @@ PROJECT = REPO / "projects/change-rehearsal"
 URL = "https://jsmith505.github.io/Portfolio/"
 GITHUB_ROOT = "https://github.com/jsmith505/Portfolio/"
 PAGES_FILES = {
-    ".nojekyll", "index.html", "styles.css", "justin-smith-resume.pdf",
+    ".nojekyll", "index.html", "styles.css",
     "work/change-rehearsal.html", "work/change-rehearsal-source.zip",
 }
 PROJECT_FILES = {"README.md", "rehearsal.py", "demo.py", "test_rehearsal.py", "evidence/demo-report.json"}
@@ -80,8 +80,6 @@ def check_site():
                 source.add(key)
     if source != set(GITHUB_TARGETS) or internal != PAGES_FILES - {".nojekyll"}:
         raise ValueError("Expected project or Pages links are missing")
-    if not (PAGES / "justin-smith-resume.pdf").read_bytes().startswith(b"%PDF-"):
-        raise ValueError("Résumé is not a PDF")
     with ZipFile(PAGES / "work/change-rehearsal-source.zip") as archive:
         if sorted(archive.namelist()) != sorted(PROJECT_FILES) or archive.testzip() is not None:
             raise ValueError("Unexpected or corrupt source archive")

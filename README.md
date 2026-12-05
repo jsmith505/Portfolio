@@ -2,7 +2,7 @@
 
 **Cloud & Infrastructure Engineer | Security & Automation**
 
-[Professional website](https://jsmith505.github.io/Portfolio/) · [Résumé (PDF)](https://jsmith505.github.io/Portfolio/justin-smith-resume.pdf)
+[Professional website](https://jsmith505.github.io/Portfolio/)
 
 ## Infrastructure change rehearsal
 
