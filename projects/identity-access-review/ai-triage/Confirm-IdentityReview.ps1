@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Proposal,
@@ -11,7 +11,9 @@ $actual = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes
 if ($actual -ne $Sha256) { throw 'Proposal changed. Review it again before recording a decision.' }
 $document = [Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xFEFF) |
     ConvertFrom-Json -AsHashtable -NoEnumerate
-if ($document -isnot [System.Collections.IDictionary] -or $document['schemaVersion'] -ne 1 -or
+if ($document -isnot [System.Collections.IDictionary] -or
+    ($document['schemaVersion'] -isnot [int] -and $document['schemaVersion'] -isnot [long]) -or
+    $document['schemaVersion'] -ne 1 -or
     $document['status'] -cne 'pending_human_review' -or
     $document['suggestedReview'] -isnot [string] -or
     $document['suggestedReview'] -cnotin @('verify_membership', 'verify_account_lifecycle', 'verify_both')) {

@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 [CmdletBinding(DefaultParameterSetName = 'LocalModel')]
 param(
     [Parameter(Mandatory)][string]$Report,
@@ -14,6 +14,7 @@ Set-StrictMode -Version Latest
 $choices = @('verify_membership', 'verify_account_lifecycle', 'verify_both')
 $inputReport = Get-Content -LiteralPath $Report -Raw | ConvertFrom-Json -AsHashtable -NoEnumerate
 if ($inputReport -isnot [System.Collections.IDictionary] -or
+    ($inputReport['schemaVersion'] -isnot [int] -and $inputReport['schemaVersion'] -isnot [long]) -or
     $inputReport['schemaVersion'] -ne 1 -or $inputReport['changes'] -isnot [array]) {
     throw 'Expected a version 1 identity access review report.'
 }
@@ -62,10 +63,15 @@ Flags: $($reasons -join ', ')
     }
     try {
         $response = Invoke-RestMethod @http
-        if ($response.done -ne $true) { throw 'Incomplete response.' }
-        $answer = $response.response
     }
-    catch { throw 'Local model did not complete. Use the original access review or retry when it is available.' }
+    catch {
+        $PSCmdlet.ThrowTerminatingError([System.Management.Automation.ErrorRecord]::new(
+            [System.InvalidOperationException]::new('Local Ollama request failed. Use the original access review or retry when Ollama is available.'),
+            'LocalModelTransportError', [System.Management.Automation.ErrorCategory]::ConnectionError, $null
+        ))
+    }
+    if ($response.done -ne $true) { throw 'The local model response was incomplete. Use the original access review.' }
+    $answer = $response.response
 }
 $watch.Stop()
 if ($answer -isnot [string] -or $answer.Length -gt 256) { throw 'Invalid recommendation response.' }

@@ -17,11 +17,28 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
-      - name: Test identity access review
-        shell: pwsh
+      - name: Install and verify PowerShell 7.6 LTS
+        shell: bash
+        env:
+          PWSH_VERSION: 7.6.10
+          PWSH_SHA256: e261cabc91c78a9afe8d1e5f24731ab0d38204735ab2ec94b0af55102652e10d
         run: |
-          ./projects/identity-access-review/tests/Test-IdentityAccess.ps1
-          ./projects/identity-access-review/tests/Test-IdentityTriage.ps1
+          archive="$RUNNER_TEMP/powershell-$PWSH_VERSION-linux-x64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/PowerShell/PowerShell/releases/download/v$PWSH_VERSION/${archive##*/}" \
+            --output "$archive"
+          printf '%s  %s\n' "$PWSH_SHA256" "$archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/portfolio-pwsh"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/portfolio-pwsh"
+          chmod +x "$RUNNER_TEMP/portfolio-pwsh/pwsh"
+          actual="$("$RUNNER_TEMP/portfolio-pwsh/pwsh" -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()')"
+          printf 'PowerShell runtime: %s\n' "$actual"
+          test "$actual" = "$PWSH_VERSION"
+      - name: Test identity access review
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/portfolio-pwsh/pwsh" -NoProfile -NonInteractive -File ./projects/identity-access-review/tests/Test-IdentityAccess.ps1
+          "$RUNNER_TEMP/portfolio-pwsh/pwsh" -NoProfile -NonInteractive -File ./projects/identity-access-review/tests/Test-IdentityTriage.ps1
 
   infrastructure:
     runs-on: ubuntu-latest
@@ -54,3 +71,14 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m unittest -v
+
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - run: python tests/check_website.py

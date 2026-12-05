@@ -10,7 +10,25 @@ terraform {
 
 variable "bucket_name" {
   type        = string
-  description = "A globally unique AWS S3 bucket name."
+  description = "A general purpose S3 bucket name in the shared namespace, unique within the AWS partition."
+  nullable    = false
+
+  validation {
+    condition = (
+      can(regex("^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$", var.bucket_name)) &&
+      !strcontains(var.bucket_name, "..") &&
+      !can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}$", var.bucket_name))
+    )
+    error_message = "Use 3 to 63 lowercase letters, digits, periods, or hyphens, with a letter or digit at both ends, no adjacent periods, and no IPv4-shaped name."
+  }
+
+  validation {
+    condition = (
+      !anytrue([for prefix in ["xn--", "sthree-", "amzn-s3-demo-"] : startswith(var.bucket_name, prefix)]) &&
+      !anytrue([for suffix in ["-s3alias", "--ol-s3", ".mrap", "--x-s3", "--table-s3", "-an"] : endswith(var.bucket_name, suffix)])
+    )
+    error_message = "Choose a name without an AWS-reserved prefix or suffix. This module uses the shared namespace."
+  }
 }
 
 resource "aws_s3_bucket" "artifacts" {

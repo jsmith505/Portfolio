@@ -1,4 +1,4 @@
-#Requires -Version 7.2
+#Requires -Version 7.6
 $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot
 $script = Join-Path $project 'Compare-IdentityAccess.ps1'
